@@ -1,0 +1,85 @@
+---
+- name: Monitoring (node_exporter, Prometheus, Grafana)
+  hosts: local
+  become: true
+  tasks:
+    - name: Créer les dossiers de configuration
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - /opt/monitoring/prometheus
+        - /opt/monitoring/grafana/provisioning/datasources
+
+    - name: Écrire la config Prometheus
+      copy:
+        dest: /opt/monitoring/prometheus/prometheus.yml
+        mode: "0644"
+        content: |
+          global:
+            scrape_interval: 15s
+          scrape_configs:
+            - job_name: prometheus
+              static_configs:
+                - targets: ['localhost:9090']
+            - job_name: node
+              static_configs:
+                - targets: ['localhost:9100']
+            - job_name: juice-shop
+              metrics_path: /metrics
+              static_configs:
+                - targets: ['localhost:3000']
+
+    - name: Écrire la datasource Grafana
+      copy:
+        dest: /opt/monitoring/grafana/provisioning/datasources/prometheus.yml
+        mode: "0644"
+        content: |
+          apiVersion: 1
+          datasources:
+            - name: Prometheus
+              type: prometheus
+              access: proxy
+              url: http://localhost:9090
+              isDefault: true
+
+    - name: Lancer Prometheus
+      community.docker.docker_container:
+        name: prometheus
+        image: prom/prometheus:latest
+        state: started
+        recreate: true
+        restart_policy: unless-stopped
+        network_mode: host
+        volumes:
+          - /opt/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+          - prometheus-data:/prometheus
+
+    - name: Lancer Grafana
+      community.docker.docker_container:
+        name: grafana
+        image: grafana/grafana:latest
+        state: started
+        recreate: true
+        restart_policy: unless-stopped
+        network_mode: host
+        env:
+          GF_SERVER_HTTP_PORT: "3001"
+        volumes:
+          - /opt/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+          - grafana-data:/var/lib/grafana
+
+    - name: Lancer node_exporter (conteneur)
+      community.docker.docker_container:
+        name: node-exporter
+        image: prom/node-exporter:latest
+        state: started
+        recreate: true
+        restart_policy: unless-stopped
+        network_mode: host
+        pid_mode: host
+        command:
+          - "--path.rootfs=/host"
+        volumes:
+          - /:/host:ro,rslave
