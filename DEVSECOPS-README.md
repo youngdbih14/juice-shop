@@ -30,27 +30,86 @@ Cette partie concerne l'analyse de sécurité de l'application et de ses composa
 
 ## 5. Conteneurisation
 
+## 5. Conteneurisation & Registry
+
 **Responsable : Membre 4**
 
-### 5.1 Objectif
+### 5.1 Outils utilisés
 
-Conteneuriser l'application OWASP Juice Shop à l'aide de Podman et automatiser la construction, l'analyse et la publication de l'image.
+- Podman
+- GitHub Container Registry (GHCR)
 
-### 5.2 Workflow de conteneurisation
+### 5.2 Principe
 
-Le workflow GitHub Actions comprend les étapes suivantes :
+L'application OWASP Juice Shop est conteneurisée à l'aide du Dockerfile officiel, basé sur une architecture multi-stage. L'image finale utilise une image distroless et un utilisateur non-root, avec le port 3000.
 
-1. **Checkout :** récupération du code source depuis le dépôt GitHub.
-2. **Build image :** construction de l'image avec Podman à partir du Dockerfile.
-3. **Scan image :** analyse de l'image avec Trivy afin de détecter les vulnérabilités.
-4. **Login to GHCR :** authentification auprès de GitHub Container Registry.
-5. **Push image :** publication de l'image sur GHCR.
+L'image est ensuite publiée sur GitHub Container Registry (GHCR) afin de permettre son analyse de sécurité et son déploiement.
 
-### 5.3 Image utilisée
+### 5.3 Construction de l'image en local
 
-`ghcr.io/youngdbih14/juice-shop:latest`
+```bash
+podman build -t juice-shop:latest -f Dockerfile .
+```
 
-*État : En attente de confirmation de l'exécution du workflow et de la publication de l'image.*
+### 5.4 Lancement de l'application
+
+```bash
+podman pull ghcr.io/soufianekhalil/juice-shop:latest
+podman run -d --name juice-shop -p 3000:3000 ghcr.io/soufianekhalil/juice-shop:latest
+```
+
+L'application est accessible à l'adresse suivante :
+
+http://localhost:3000
+
+### 5.5 Arrêt du conteneur
+
+```bash
+podman stop juice-shop
+podman rm juice-shop
+```
+
+### 5.6 Intégration dans le pipeline CI/CD
+
+Les commandes suivantes permettent d'automatiser la construction, l'analyse et la publication de l'image :
+
+**Build de l'image :**
+
+```bash
+podman build -t ghcr.io/youngdbih14/juice-shop:latest -f Dockerfile .
+```
+
+**Analyse de sécurité avec Trivy :**
+
+```bash
+trivy image ghcr.io/youngdbih14/juice-shop:latest
+```
+
+**Authentification à GHCR :**
+
+```bash
+echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u ${{ github.actor }} --password-stdin
+```
+
+**Publication de l'image :**
+
+```bash
+podman push ghcr.io/youngdbih14/juice-shop:latest
+```
+
+### 5.7 Points importants
+
+- Le nom de l'image doit être entièrement en minuscules.
+- Le workflow nécessite la permission `packages: write`.
+- Le token `GITHUB_TOKEN` est utilisé pour l'authentification.
+- Le package GHCR doit être public pour permettre le téléchargement sans authentification.
+- Podman doit être installé sur la machine de déploiement.
+
+### 5.8 Livrables
+
+- Dockerfile officiel multi-stage.
+- Image publiée sur GHCR : `ghcr.io/soufianekhalil/juice-shop:latest`.
+- Instructions de lancement dans `README-containers.md`.
 
 ## 6. Déploiement et Monitoring
 
