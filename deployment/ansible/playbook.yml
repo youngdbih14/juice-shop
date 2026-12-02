@@ -1,27 +1,36 @@
 ---
-- name: Prepare Juice Shop deployment environment
+- name: Préparer la machine (paquets + Docker)
   hosts: local
   become: true
-
   tasks:
-    - name: Update package list
+    - name: Installer les paquets de base
       apt:
+        name: [curl, git, python3, python3-pip, ca-certificates, python3-docker]
+        state: present
         update_cache: yes
 
-    - name: Install required packages
-      apt:
-        name:
-          - curl
-          - git
-          - python3
-        state: present
+    - name: Vérifier si Docker est déjà installé
+      stat:
+        path: /usr/bin/docker
+      register: docker_bin
 
-    - name: Check Docker installation
+    - name: Installer Docker si absent
+      apt:
+        name: docker.io
+        state: present
+      when: not docker_bin.stat.exists
+
+    - name: Démarrer et activer Docker
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Lire la version de Docker
       command: docker --version
       register: docker_version
       changed_when: false
 
-    - name: Display Docker version
+    - name: Afficher la version de Docker
       debug:
         msg: "{{ docker_version.stdout }}"
-

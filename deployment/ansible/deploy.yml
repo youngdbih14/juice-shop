@@ -1,14 +1,40 @@
 ---
-- name: Deploy OWASP Juice Shop
+- name: Déployer OWASP Juice Shop depuis GHCR
   hosts: local
   become: true
-
+  vars:
+    image: "ghcr.io/soufianekhalil/juice-shop:latest"
   tasks:
-    - name: Start Juice Shop container
+    - name: Login GHCR (seulement si GHCR_TOKEN défini)
+      community.docker.docker_login:
+        registry: ghcr.io
+        username: "{{ lookup('env', 'GH_USER') }}"
+        password: "{{ lookup('env', 'GHCR_TOKEN') }}"
+      when: lookup('env', 'GHCR_TOKEN') | length > 0
+      no_log: true
+
+    - name: Télécharger l'image
+      community.docker.docker_image:
+        name: "{{ image }}"
+        source: pull
+        force_source: true
+
+    - name: Lancer le conteneur Juice Shop
       community.docker.docker_container:
         name: juice-shop
-        image: juice-shop:ayoub
+        image: "{{ image }}"
         state: started
+        recreate: true
+        image_name_mismatch: recreate
         restart_policy: unless-stopped
         published_ports:
           - "3000:3000"
+
+    - name: Attendre que l'application réponde
+      uri:
+        url: "http://localhost:3000"
+        status_code: 200
+      register: r
+      retries: 12
+      delay: 5
+      until: r.status == 200
