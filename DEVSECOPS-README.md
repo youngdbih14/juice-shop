@@ -8,9 +8,56 @@ Ce projet consiste à mettre en place une chaîne DevSecOps pour l'application O
 
 **Responsable : Membre 1**
 
-Cette partie concerne la gestion du dépôt GitHub et l'intégration des workflows GitHub Actions afin d'automatiser les différentes étapes du projet.
+Cette partie concerne la gestion du dépôt GitHub, l'organisation des branches et l'automatisation du processus d'intégration continue à l'aide de GitHub Actions.
 
-*État : En cours.*
+### 2.1 Gestion du dépôt GitHub
+
+- Création et configuration du dépôt GitHub.
+- Organisation du travail à travers des branches dédiées à chaque membre.
+- Utilisation des commits et des push pour suivre les modifications.
+- Préparation de l'intégration des différentes parties du projet.
+
+### 2.2 Automatisation avec GitHub Actions
+
+Un workflow personnalisé nommé `DevSecOps CI` a été ajouté dans le fichier :
+
+`.github/workflows/ci-devsecops.yml`
+
+Ce workflow s'exécute lors des événements suivants :
+
+- Push sur les branches `master` et `feature/**`.
+- Pull Request vers la branche `master`.
+
+### 2.3 Étapes du workflow
+
+Le workflow automatise les opérations suivantes :
+
+1. **Checkout repository :** récupération du code source.
+2. **Setup Node.js :** configuration de Node.js version 24.
+3. **Install dependencies :** installation des dépendances avec `npm ci`.
+4. **Build server :** compilation du serveur avec `npm run build:server`.
+5. **Run server tests :** exécution des tests avec `npm run test:server`.
+
+### 2.4 Validation du workflow
+
+Le workflow a été testé localement puis exécuté sur GitHub Actions.
+
+Résultats des tests locaux :
+
+- 443 tests exécutés.
+- 438 tests réussis.
+- 5 tests ignorés.
+- 0 échec.
+
+Le workflow `DevSecOps CI` a également terminé avec succès sur GitHub Actions.
+
+### 2.5 Livrables
+
+- Dépôt GitHub et branches de travail.
+- Workflow personnalisé `ci-devsecops.yml`.
+- Automatisation du build et des tests du serveur avec GitHub Actions.
+
+*État : Réalisé et validé.*
 
 ## 3. Tests et Qualité du Code
 
@@ -27,8 +74,6 @@ Cette partie concerne l'exécution des tests de l'application et l'analyse de la
 Cette partie concerne l'analyse de sécurité de l'application et de ses composants à l'aide de Trivy et OWASP ZAP.
 
 *État : En attente des informations du membre 3.*
-
-## 5. Conteneurisation
 
 ## 5. Conteneurisation & Registry
 
