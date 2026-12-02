@@ -1,0 +1,14 @@
+---
+- name: Deploy OWASP Juice Shop
+  hosts: local
+  become: true
+
+  tasks:
+    - name: Start Juice Shop container
+      community.docker.docker_container:
+        name: juice-shop
+        image: juice-shop:ayoub
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "3000:3000"
