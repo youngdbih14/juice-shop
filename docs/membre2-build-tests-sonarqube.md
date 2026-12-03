@@ -67,5 +67,4 @@ npm run build:server
 npx c8 --reporter=lcov --report-dir=coverage npm run test:server
 ```
 SonarQube : analyse exécutée en local (Docker), non intégrée à GitHub Actions car le serveur local n'est pas accessible depuis le runner. Résultats documentés dans ce rapport.
-Secrets GitHub à définir : SONAR_TOKEN, SONAR_HOST_URL.
-En CI, utiliser SonarCloud ou un serveur SonarQube accessible publiquement, et Node 22 ou 24.
+Si SonarQube est ajouté à la CI plus tard : définir les secrets SONAR_TOKEN et SONAR_HOST_URL, utiliser SonarCloud ou un serveur accessible publiquement. Node 22 à 26 est supporté.
